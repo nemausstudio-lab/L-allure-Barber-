@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Allure Barber — Le projet, étape par étape</title>
+<style>
+  :root{
+    --encre:#14100E;
+    --pierre:#E7E0D3;
+    --papier:#F3EEE4;
+    --rouge:#8E2B26;
+    --laiton:#B08D57;
+    --trait:rgba(20,16,14,.14);
+    --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,Menlo,Consolas,"Courier New",monospace;
+  }
+  *,*::before,*::after{box-sizing:border-box;}
+  html,body{max-width:100%;overflow-x:hidden;}
+  body{
+    margin:0;
+    background:var(--papier);
+    color:var(--encre);
+    font-family:var(--sans);
+    font-size:17px;
+    line-height:1.65;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:820px;margin:0 auto;padding:0 clamp(18px,5vw,44px);}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    background:var(--encre);
+    color:var(--pierre);
+    overflow:hidden;
+    padding:clamp(46px,11vw,96px) 0 clamp(38px,9vw,72px);
+  }
+  .hero::before{
+    content:"";
+    position:absolute;
+    inset:-40% -60%;
+    background:repeating-linear-gradient(
+      115deg,
+      rgba(142,43,38,.30) 0px,
+      rgba(142,43,38,.30) 26px,
+      transparent 26px,
+      transparent 52px,
+      rgba(176,141,87,.20) 52px,
+      rgba(176,141,87,.20) 78px,
+      transparent 78px,
+      transparent 104px
+    );
+    animation:glisse 26s linear infinite;
+    opacity:.5;
+  }
+  .hero::after{
+    content:"";
+    position:absolute;inset:0;
+    background:radial-gradient(120% 90% at 20% 10%, transparent 10%, var(--encre) 88%);
+  }
+  @keyframes glisse{
+    from{transform:translate3d(0,0,0);}
+    to{transform:translate3d(-104px,224px,0);}
+  }
+  .hero .wrap{position:relative;z-index:2;}
+  .kicker{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--laiton);
+    margin:0 0 22px;
+  }
+  h1{
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:clamp(38px,10vw,74px);
+    line-height:1.02;
+    letter-spacing:-.02em;
+    margin:0 0 20px;
+  }
+  h1 em{font-style:italic;color:var(--laiton);}
+  .hero p{
+    font-size:clamp(17px,2.4vw,20px);
+    max-width:34ch;
+    margin:0;
+    color:rgba(231,224,211,.82);
+  }
+  .rule{
+    height:1px;
+    background:linear-gradient(90deg,var(--rouge),var(--laiton),transparent);
+    margin:34px 0 0;
+  }
+
+  /* ---------- SECTIONS ---------- */
+  section{padding:clamp(38px,8vw,66px) 0;border-bottom:1px solid var(--trait);}
+  section:last-of-type{border-bottom:0;}
+  .num{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.2em;
+    color:var(--rouge);
+    display:block;
+    margin-bottom:12px;
+  }
+  h2{
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:clamp(27px,6vw,42px);
+    line-height:1.12;
+    letter-spacing:-.015em;
+    margin:0 0 26px;
+    max-width:20ch;
+  }
+  h3{
+    font-size:15px;
+    font-weight:700;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    margin:34px 0 12px;
+  }
+  p{margin:0 0 14px;max-width:56ch;}
+  .lead{font-size:clamp(18px,2.6vw,21px);}
+  .doux{color:rgba(20,16,14,.62);}
+
+  .encart{
+    background:var(--pierre);
+    border-left:3px solid var(--rouge);
+    padding:22px clamp(18px,4vw,28px);
+    margin:26px 0;
+  }
+  .encart p:last-child{margin-bottom:0;}
+  .cite{
+    font-family:var(--mono);
+    font-size:14px;
+    background:#fff;
+    border:1px solid var(--trait);
+    padding:9px 12px;
+    margin:0 0 8px;
+    max-width:100%;
+    word-wrap:break-word;
+  }
+
+  ul{margin:0 0 14px;padding:0;list-style:none;max-width:56ch;}
+  ul li{
+    position:relative;
+    padding-left:20px;
+    margin-bottom:9px;
+  }
+  ul li::before{
+    content:"";
+    position:absolute;left:0;top:.72em;
+    width:7px;height:1px;background:var(--rouge);
+  }
+
+  /* ---------- CASES A COCHER ---------- */
+  .cases{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(238px,1fr));
+    gap:8px;
+    margin:0 0 10px;
+  }
+  .case{
+    display:flex;
+    align-items:flex-start;
+    gap:11px;
+    background:#fff;
+    border:1px solid var(--trait);
+    padding:12px 14px;
+    cursor:pointer;
+    transition:border-color .15s,background .15s;
+  }
+  .case:hover{border-color:var(--laiton);}
+  .case input{
+    appearance:none;-webkit-appearance:none;
+    flex:0 0 auto;
+    width:17px;height:17px;
+    margin:3px 0 0;
+    border:1.5px solid var(--encre);
+    background:#fff;
+    cursor:pointer;
+  }
+  .case input:checked{background:var(--rouge);border-color:var(--rouge);}
+  .case input:focus-visible{outline:2px solid var(--laiton);outline-offset:2px;}
+  .case input:checked + span{font-weight:700;}
+  .case span{line-height:1.4;}
+
+  /* ---------- ETAPES ---------- */
+  .etape{
+    display:flex;
+    gap:clamp(14px,3vw,24px);
+    padding:18px 0;
+    border-top:1px solid var(--trait);
+  }
+  .etape:first-of-type{border-top:0;}
+  .etape .chiffre{
+    font-family:var(--serif);
+    font-size:clamp(30px,7vw,44px);
+    line-height:1;
+    color:var(--laiton);
+    flex:0 0 auto;
+    min-width:46px;
+  }
+  .etape h4{
+    margin:0 0 5px;
+    font-size:18px;
+    font-weight:700;
+  }
+  .etape p{margin:0;font-size:16px;}
+
+  /* ---------- FORMULES ---------- */
+  .formules{display:grid;gap:14px;margin-top:8px;}
+  .formule{
+    background:#fff;
+    border:1px solid var(--trait);
+    padding:22px clamp(18px,4vw,26px);
+  }
+  .formule.reco{border:1.5px solid var(--rouge);background:var(--pierre);}
+  .formule .tag{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--rouge);
+    display:block;
+    margin-bottom:8px;
+  }
+  .formule h4{
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:26px;
+    margin:0 0 12px;
+  }
+  .formule ul{margin-bottom:0;}
+
+  /* ---------- FORFAIT ---------- */
+  .forfait{
+    background:var(--encre);
+    color:var(--pierre);
+    padding:clamp(26px,6vw,40px) clamp(20px,5vw,36px);
+    margin-top:8px;
+  }
+  .forfait h4{
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:clamp(30px,7vw,44px);
+    margin:0 0 4px;
+    color:#fff;
+  }
+  .forfait .sans-eng{
+    font-family:var(--mono);font-size:12px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--laiton);margin:0 0 20px;
+  }
+  .forfait ul li::before{background:var(--laiton);}
+  .forfait ul{max-width:52ch;}
+  .forfait .but{
+    border-top:1px solid rgba(231,224,211,.22);
+    margin-top:20px;padding-top:18px;
+    font-family:var(--serif);font-style:italic;
+    font-size:clamp(18px,2.8vw,22px);
+    color:#fff;max-width:38ch;
+  }
+
+  /* ---------- PIED ---------- */
+  footer{
+    background:var(--encre);
+    color:rgba(231,224,211,.7);
+    padding:34px 0;
+    font-size:15px;
+  }
+  footer .nom{
+    font-family:var(--serif);font-size:22px;color:#fff;
+    display:block;margin-bottom:6px;
+  }
+  footer a{color:var(--laiton);text-decoration:none;}
+  footer a:hover{text-decoration:underline;}
+  footer a:focus-visible{outline:2px solid var(--laiton);outline-offset:3px;}
+
+  @media (prefers-reduced-motion:reduce){
+    .hero::before{animation:none;}
+    *{transition:none!important;}
+  }
+
+  @media print{
+    body{background:#fff;font-size:12pt;}
+    .hero,.forfait,footer{background:#fff!important;color:#000!important;}
+    .hero::before,.hero::after{display:none;}
+    .hero p,footer{color:#000!important;}
+    h1 em,.kicker,.forfait .sans-eng,footer .nom,footer a{color:#000!important;}
+    .forfait{border:1px solid #000;}
+    .forfait h4,.forfait .but{color:#000!important;}
+    section{page-break-inside:avoid;border-bottom:1px solid #ccc;}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Allure Barber · 5 boulevard Victor Hugo · Montpellier</p>
+    <h1>Votre salon a tout.<br><em>Sauf sa propre adresse.</em></h1>
+    <p>Le projet, étape par étape, du premier mot jusqu'à la mise en ligne.</p>
+    <div class="rule"></div>
+  </div>
+</header>
+
+<main>
+
+<section>
+  <div class="wrap">
+    <span class="num">I — LE CONSTAT</span>
+    <h2>Vous payez pour envoyer les gens ailleurs</h2>
+
+    <p class="lead">Votre publicité Google ouvre une page Planity.</p>
+    <p>Cette page n'est pas à votre nom.<br>
+    Depuis cette page, un visiteur peut repartir chercher un autre salon.<br>
+    Vous payez le clic dans les deux cas.</p>
+
+    <h3>Deux textes n'ont jamais été remplis</h3>
+    <p class="cite">« Titre du bloc de compte »</p>
+    <p class="cite">« Abdel et Yassine vous accueillent »</p>
+    <p class="doux">Vous êtes cinq aujourd'hui.</p>
+
+    <div class="encart">
+      <p><strong>Ce n'est pas une erreur de votre part.</strong></p>
+      <p>Ces pages sont livrées comme ça, et personne ne prend le temps de le regarder avec vous.</p>
+      <p>Vous avez déjà fait le plus difficile : l'équipe, la clientèle, la réputation.<br>
+      Il manque la vitrine qui va avec.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="num">II — CE QUI CHANGE</span>
+    <h2>La publicité ouvre votre page</h2>
+
+    <ul>
+      <li>Votre nom, votre équipe à jour, vos photos.</li>
+      <li>Le rendez-vous se prend chez vous, pas ailleurs.</li>
+      <li>Vos produits sont visibles au même endroit que vos prestations.</li>
+      <li>Google note la page d'arrivée : une page rapide et à jour fait baisser le prix du clic.</li>
+    </ul>
+
+    <div class="encart">
+      <p>Ce qui donne envie de pousser votre porte, ce n'est pas la place dans les résultats.<br>
+      C'est la page qui s'ouvre juste après.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="num">III — ON REMPLIT ÇA ENSEMBLE</span>
+    <h2>Ce que vous voulez, dans vos mots</h2>
+
+    <h3>Le type de site</h3>
+    <div class="cases">
+      <label class="case"><input type="checkbox"><span>Site vitrine</span></label>
+      <label class="case"><input type="checkbox"><span>Vitrine + prise de rendez-vous</span></label>
+      <label class="case"><input type="checkbox"><span>Vitrine + gamme de produits</span></label>
+      <label class="case"><input type="checkbox"><span>Boutique en ligne complète</span></label>
+    </div>
+
+    <h3>Vous modifiez le site vous-même après la livraison ?</h3>
+    <div class="cases">
+      <label class="case"><input type="checkbox"><span>Oui, je veux la main dessus</span></label>
+      <label class="case"><input type="checkbox"><span>Non, vous vous en occupez</span></label>
+    </div>
+
+    <h3>Les pages que vous voulez</h3>
+    <div class="cases">
+      <label class="case"><input type="checkbox"><span>Accueil</span></label>
+      <label class="case"><input type="checkbox"><span>À propos</span></label>
+      <label class="case"><input type="checkbox"><span>Prestations</span></label>
+      <label class="case"><input type="checkbox"><span>Tarifs</span></label>
+      <label class="case"><input type="checkbox"><span>Galerie</span></label>
+      <label class="case"><input type="checkbox"><span>L'équipe</span></label>
+      <label class="case"><input type="checkbox"><span>Produits</span></label>
+      <label class="case"><input type="checkbox"><span>Blog</span></label>
+      <label class="case"><input type="checkbox"><span>Questions fréquentes</span></label>
+      <label class="case"><input type="checkbox"><span>Contact</span></label>
+      <label class="case"><input type="checkbox"><span>Prendre rendez-vous</span></label>
+      <label class="case"><input type="checkbox"><span>Une page par prestation</span></label>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="num">IV — LES PRODUITS</span>
+    <h2>Chaque produit est une porte d'entrée</h2>
+
+    <p class="lead">Vos soins barbe et cheveux ont chacun leur page.</p>
+    <p>Un produit, c'est une page de plus.<br>
+    Une page de plus, ce sont des mots de plus que les gens tapent sur Google.<br>
+    Et quelqu'un qui vient chercher son produit repart rarement sans passer au fauteuil.</p>
+
+    <div class="encart">
+      <p>C'est le point de départ. Il y a d'autres leviers, on les mettra en place dans l'ordre.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="num">V — COMMENT ÇA SE PASSE</span>
+    <h2>Dans l'ordre, sans surprise</h2>
+
+    <div class="etape">
+      <div class="chiffre">1</div>
+      <div>
+        <h4>Aujourd'hui</h4>
+        <p>On note tout ce que vous voulez. Vous donnez votre accord pour l'utilisation des images.</p>
+      </div>
+    </div>
+    <div class="etape">
+      <div class="chiffre">2</div>
+      <div>
+        <h4>L'acompte — 30 %</h4>
+        <p>Je lance le travail. Rien n'est produit avant.</p>
+      </div>
+    </div>
+    <div class="etape">
+      <div class="chiffre">3</div>
+      <div>
+        <h4>Les photos</h4>
+        <p>Je viens avec l'appareil : l'équipe, le salon, le comptoir, les produits, la façade de jour et de nuit.</p>
+      </div>
+    </div>
+    <div class="etape">
+      <div class="chiffre">4</div>
+      <div>
+        <h4>La relecture</h4>
+        <p>Vous regardez le site sur un lien privé. On corrige ensemble avant d'ouvrir au public.</p>
+      </div>
+    </div>
+    <div class="etape">
+      <div class="chiffre">5</div>
+      <div>
+        <h4>Le solde</h4>
+        <p>Le site passe en ligne, à votre nom, à votre adresse.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="num">VI — LES FORMULES</span>
+    <h2>Trois niveaux, un seul travail bien fait</h2>
+
+    <div class="formules">
+      <div class="formule">
+        <span class="tag">Formule A</span>
+        <h4>L'Essentiel</h4>
+        <ul>
+          <li>Le site complet, pensé pour le téléphone d'abord</li>
+          <li>Prestations, tarifs, équipe, galerie, contact</li>
+          <li>Bouton de prise de rendez-vous</li>
+          <li>Nom de domaine à votre nom, mise en ligne comprise</li>
+        </ul>
+      </div>
+
+      <div class="formule reco">
+        <span class="tag">Formule B — conseillée pour votre salon</span>
+        <h4>Le Salon</h4>
+        <ul>
+          <li>Tout ce que contient l'Essentiel</li>
+          <li>Une page par produit barbe et cheveux</li>
+          <li>Le client réserve son produit et vient le chercher au salon</li>
+          <li>Les textes travaillés pour les recherches de Montpellier</li>
+        </ul>
+      </div>
+
+      <div class="formule">
+        <span class="tag">Formule C</span>
+        <h4>La Boutique</h4>
+        <ul>
+          <li>Tout ce que contient Le Salon</li>
+          <li>Paiement par carte directement sur le site</li>
+          <li>Envoi postal et suivi des commandes</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="encart">
+      <p>Le montant vous est donné dès que vous avez choisi votre formule.<br>
+      30 % à la commande, le solde à la mise en ligne.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="num">VII — APRÈS LA MISE EN LIGNE</span>
+    <h2>Le site reste vivant, ou il redescend</h2>
+
+    <div class="forfait">
+      <h4>39 € par mois</h4>
+      <p class="sans-eng">Sans engagement · résiliable quand vous voulez</p>
+      <ul>
+        <li>Une mise à jour par mois : nouvelles photos, nouveaux tarifs, nouveau coiffeur</li>
+        <li>Vous m'envoyez tout par WhatsApp, je m'occupe du reste</li>
+        <li>Je vous dis quels mots, quelles photos et quels formats fonctionnent</li>
+        <li>Je me déplace pour la mise en route, ensuite tout se fait à distance</li>
+      </ul>
+      <p class="but">L'objectif : que votre site remonte seul, et que la publicité redevienne un choix.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="num">VIII — CE DONT J'AI BESOIN DE VOUS</span>
+    <h2>Cinq réponses et je peux commencer</h2>
+
+    <div class="cases">
+      <label class="case"><input type="checkbox"><span>Le prénom de l'esthéticienne</span></label>
+      <label class="case"><input type="checkbox"><span>Les prénoms de l'équipe actuelle</span></label>
+      <label class="case"><input type="checkbox"><span>La liste des produits et leurs prix</span></label>
+      <label class="case"><input type="checkbox"><span>Votre accord pour les photos</span></label>
+      <label class="case"><input type="checkbox"><span>La page qu'ouvre votre publicité Google</span></label>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="nom">Nemaus Studio Web</span>
+    Soulaymane Badreddine<br>
+    <a href="tel:+33768550965">07 68 55 09 65</a> ·
+    <a href="mailto:nemaus.studio@gmail.com">nemaus.studio@gmail.com</a>
+  </div>
+</footer>
+
+</body>
+</html>
